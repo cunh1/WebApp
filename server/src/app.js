@@ -2,6 +2,7 @@ import path from 'node:path';
 import express from 'express';
 import { config } from './config.js';
 import { ErroHttp } from './erros.js';
+import { logger, serializarErro } from './logger.js';
 import { db } from './db/connection.js';
 import { cabecalhosSeguros, semCache } from './middlewares/seguranca.js';
 import { carregarSessao } from './middlewares/autenticacao.js';
@@ -53,7 +54,13 @@ app.use((erro, req, res, next) => {
   }
   if (erro.type === 'entity.parse.failed') return res.status(400).json({ erro: 'JSON inválido' });
   if (erro.type === 'entity.too.large') return res.status(413).json({ erro: 'Corpo da requisição grande demais' });
-  console.error(erro);
+  logger.error({
+    event: 'http.unexpected_error',
+    requestId: req.id,
+    method: req.method,
+    route: req.route?.path ? `${req.baseUrl || ''}${req.route.path}` : (req.baseUrl || 'unmatched'),
+    err: serializarErro(erro),
+  }, 'Erro inesperado ao processar requisição');
   res.status(500).json({ erro: 'Erro interno' });
 });
 

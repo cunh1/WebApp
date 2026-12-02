@@ -3,6 +3,7 @@ import { exigirLogin, exigirPapel } from '../middlewares/autenticacao.js';
 import { hashSenha, validarSenha } from '../auth/senha.js';
 import * as usuarios from '../repositories/usuarios.js';
 import { db } from '../db/connection.js';
+import { logger } from '../logger.js';
 
 const router = Router();
 router.use(exigirLogin, exigirPapel('admin'));
@@ -40,6 +41,7 @@ router.post('/usuarios', async (req, res) => {
   const cargo = v.cargo || 'usuario';
   const setor = v.setor ?? null;
   const criado = usuarios.criar({ nome: v.nome, login: v.login, senhaHash, cargo, papel: cargo, setor });
+  logger.info({ event: 'admin.user.created', requestId: req.id, actorId: req.usuario.id, targetId: criado.id, role: cargo }, 'Administrador criou uma conta');
   res.status(201).json(usuarios.paraPublico(criado));
 });
 router.put('/usuarios/:id', async (req, res) => {
@@ -58,6 +60,7 @@ router.put('/usuarios/:id', async (req, res) => {
     senhaHash, cargo: mudouAcesso ? cargoNovo : undefined,
     setor: mudouAcesso ? setor : undefined,
   });
+  logger.info({ event: 'admin.user.updated', requestId: req.id, actorId: req.usuario.id, targetId: id, accessChanged: mudouAcesso, passwordChanged: c.senha !== undefined }, 'Administrador atualizou uma conta');
   res.json(usuarios.paraPublico(atualizado));
 });
 router.patch('/usuarios/:id/ativo', (req, res) => {
@@ -69,6 +72,7 @@ router.patch('/usuarios/:id/ativo', (req, res) => {
   if (!ativo && (alvo.cargo || alvo.papel) === 'admin' && usuarios.contarAdmins() <= 1) return res.status(409).json({ erro: 'Não é possível desativar o último administrador' });
   db.prepare("UPDATE usuarios SET ativo=?, atualizado_em=datetime('now') WHERE id=?").run(ativo ? 1 : 0, id);
   if (!ativo) db.prepare('DELETE FROM sessoes WHERE usuario_id=?').run(id);
+  logger.info({ event: ativo ? 'admin.user.activated' : 'admin.user.deactivated', requestId: req.id, actorId: req.usuario.id, targetId: id }, ativo ? 'Administrador ativou uma conta' : 'Administrador desativou uma conta');
   res.json(usuarios.paraPublico(usuarios.buscarPorId(id)));
 });
 router.delete('/usuarios/:id', (req, res) => {
@@ -77,6 +81,7 @@ router.delete('/usuarios/:id', (req, res) => {
   if (id === req.usuario.id) return res.status(400).json({ erro: 'Você não pode excluir a própria conta' });
   if ((alvo.cargo || alvo.papel) === 'admin' && usuarios.contarAdmins() <= 1) return res.status(409).json({ erro: 'Não é possível excluir o último administrador' });
   usuarios.removerComChamados(id);
+  logger.info({ event: 'admin.user.deleted', requestId: req.id, actorId: req.usuario.id, targetId: id }, 'Administrador excluiu uma conta');
   res.status(204).end();
 });
 export default router;
