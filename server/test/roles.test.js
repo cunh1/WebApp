@@ -1,22 +1,16 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { criarAmbienteTeste } from '../test-support/ambiente.js';
+import { criarUsuarioFicticio } from '../test-support/fixtures.js';
 
-const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webapp-roles-test-'));
-process.env.DB_PATH = path.join(pasta, 'teste.sqlite');
-process.env.UPLOADS_PATH = path.join(pasta, 'uploads');
-process.env.SCRYPT_N = '1024';
-const { db } = await import('../src/db/connection.js');
-const { migrar } = await import('../src/db/migrate.js');
-const { config } = await import('../src/config.js');
-const { hashSenha } = await import('../src/auth/senha.js');
+const ambiente = await criarAmbienteTeste('webapp-roles-test-');
+const { db } = ambiente;
 const { app } = await import('../src/app.js');
-migrar(db, config.pastaMigracoes);
 let server, base;
 before(async () => { await new Promise(resolve => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; resolve(); }); }); });
-after(() => { server.close(); db.close(); fs.rmSync(pasta, { recursive: true, force: true }); });
+after(async () => ambiente.fechar(server));
 function cliente() {
   let cookie = '';
   async function call(url, method='GET', body) {
@@ -30,9 +24,7 @@ function cliente() {
 let n=0;
 async function usuario(cargo) {
   const id = ++n, login = `role_${cargo}_${id}`, senha = 'senha12345';
-  const hash = await hashSenha(senha);
-  db.prepare('INSERT INTO usuarios (nome,login,senha_hash,papel,cargo,setor) VALUES (?,?,?,?,?,?)')
-    .run(`${cargo} ${id}`,login,hash,cargo==='admin'?'admin':'usuario',cargo,cargo==='ti'?'TI':cargo==='manutencao'?'Manutenção':null);
+  await criarUsuarioFicticio(db, { nome: `${cargo} ${id}`, login, senha, cargo });
   const cli=cliente(); assert.equal((await cli.login(login,senha)).status,200); return { cli, id, nome: `${cargo} ${id}` };
 }
 const novoChamado = (setor, descricao='Chamado de teste') => ({ descricao, tipo: setor === 'TI' ? 'T.I' : 'Manutenção', setorResponsavel: setor });

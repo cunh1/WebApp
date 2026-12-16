@@ -1,32 +1,22 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { criarAmbienteTeste } from '../test-support/ambiente.js';
+import { criarChamadoFicticio, criarUsuarioFicticio } from '../test-support/fixtures.js';
 
-const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webapp-test-'));
-process.env.DB_PATH = path.join(pasta, 'teste.sqlite');
-process.env.UPLOADS_PATH = path.join(pasta, 'uploads');
-process.env.SCRYPT_N = '1024'; // mais rápido nos testes; não usado em produção
+const ambiente = await criarAmbienteTeste('webapp-test-');
+const { db, config } = ambiente;
 
-const { db } = await import('../src/db/connection.js');
-const { migrar } = await import('../src/db/migrate.js');
-const { config } = await import('../src/config.js');
 const auth = await import('../src/auth/servico.js');
 const { hashSenha, validarSenha } = await import('../src/auth/senha.js');
-const usuariosRepo = await import('../src/repositories/usuarios.js');
 const chamadosRepo = await import('../src/repositories/chamados.js');
 const uploads = await import('../src/servicos/uploads.js');
 
-migrar(db, config.pastaMigracoes);
-
-after(() => {
-  db.close();
-  fs.rmSync(pasta, { recursive: true, force: true });
-});
+after(() => ambiente.fechar());
 
 async function criarUsuario(login, senha = 'senha12345', papel = 'usuario') {
-  return usuariosRepo.criar({ nome: login, login, senhaHash: await hashSenha(senha), papel, cargo: papel });
+  return criarUsuarioFicticio(db, { nome: login, login, senha, cargo: papel });
 }
 
 test('hash de senha: confere e nunca guarda em texto puro', async () => {
@@ -114,7 +104,7 @@ test('todos os usuários podem consultar chamados restritos conforme a nova regr
   const outro = criarChamadoDeTeste('outro1');
   const admin = criarChamadoDeTeste('admin1', 'admin');
 
-  const chamado = chamadosRepo.criar({ usuarioId: dono.id, descricao: 'Assunto sensível', tipo: 'T.I' });
+  const chamado = criarChamadoFicticio(db, { usuarioId: dono.id, descricao: 'Assunto sensível', tipo: 'T.I' });
   db.prepare('UPDATE chamados SET restrito = 1 WHERE id = ?').run(chamado.id);
 
   const paraDono = chamadosRepo.listar({ usuarioId: dono.id, ehAdmin: false });

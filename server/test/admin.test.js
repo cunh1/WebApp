@@ -3,22 +3,13 @@
 // gerencia cookies entre chamadas sozinho, como um navegador faz).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { criarAmbienteTeste } from '../test-support/ambiente.js';
+import { criarUsuarioFicticio } from '../test-support/fixtures.js';
 
-const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webapp-admin-test-'));
-process.env.DB_PATH = path.join(pasta, 'teste.sqlite');
-process.env.UPLOADS_PATH = path.join(pasta, 'uploads');
-process.env.SCRYPT_N = '1024';
+const ambiente = await criarAmbienteTeste('webapp-admin-test-');
+const { db } = ambiente;
 
-const { db } = await import('../src/db/connection.js');
-const { migrar } = await import('../src/db/migrate.js');
-const { config } = await import('../src/config.js');
-const { hashSenha } = await import('../src/auth/senha.js');
 const { app } = await import('../src/app.js');
-
-migrar(db, config.pastaMigracoes);
 
 let servidor;
 let baseUrl;
@@ -32,11 +23,7 @@ before(async () => {
   });
 });
 
-after(() => {
-  servidor.close();
-  db.close();
-  fs.rmSync(pasta, { recursive: true, force: true });
-});
+after(async () => ambiente.fechar(servidor));
 
 // --- pote de cookies simples, um por "sessão de navegador" simulada ---
 function criarCliente() {
@@ -67,9 +54,8 @@ let contador = 0;
 async function criarUsuarioDireto(papel = 'usuario', senha = 'senha12345') {
   contador++;
   const login = `teste${contador}_${Date.now()}`;
-  const senhaHash = await hashSenha(senha);
-  db.prepare('INSERT INTO usuarios (nome, login, senha_hash, papel, cargo) VALUES (?, ?, ?, ?, ?)').run(`Teste ${contador}`, login, senhaHash, papel === 'admin' ? 'admin' : 'usuario', papel);
-  return { login, senha };
+  const usuario = await criarUsuarioFicticio(db, { nome: `Teste ${contador}`, login, senha, cargo: papel });
+  return { id: usuario.id, login, senha };
 }
 
 test('1) usuário comum consegue logar normalmente', async () => {

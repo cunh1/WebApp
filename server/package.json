@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
+    "test:e2e": "playwright test",
     "migrate": "node src/db/migrate.js",
     "criar-usuario": "node src/db/criar-usuario.js"
   },
@@ -19,6 +20,8 @@
     "pino": "^10.4.0"
   },
   "devDependencies": {
-    "pino-pretty": "^13.2.0"
+    "@playwright/test": "^1.65.2",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2"
   }
 }
