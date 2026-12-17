@@ -1334,3 +1334,47 @@ body:has(.tela_inicial) {
   .call-filters__toggle > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .call-filters__toggle .call-filters__toggle-chevron { margin-left: 0; }
 }
+
+/* Layouts responsivos para entrada e abertura de chamados. */
+.tela {
+  width: min(100% - 32px, 1040px);
+  margin: clamp(16px, 4vh, 40px) auto;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 20px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 18px 48px rgba(18,31,85,.18);
+}
+.Titulo { color: #202b50; }
+.linha_1, .linha_3 { width: 100%; }
+.linha_1 { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(180px, 1fr) minmax(180px, 1fr); gap: 12px; }
+#Nchamado, #Tipo, #Evento { width: 100%; min-width: 0; height: 46px; }
+#Solicitacao { width: 100%; min-height: 180px; height: clamp(180px, 28vh, 320px); resize: vertical; }
+.linha_3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.linha_4 { display: flex; justify-content: flex-end; gap: 10px; width: 100%; margin-top: 18px; }
+.linha_4 .button { min-width: 130px; min-height: 46px; }
+
+.tela_inicial { min-height: 100svh; height: auto; padding: 24px 16px; }
+.card { width: min(100%, 420px); max-width: 420px; height: auto; min-height: 0; padding: clamp(24px, 5vw, 40px); }
+#botao { width: 100%; min-height: 48px; }
+
+@media (max-width: 640px) {
+  .tela { width: 100%; min-height: 100svh; margin: 0; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); border: 0; border-radius: 0; }
+  .linha_1 { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 14px; }
+  #Nchamado, #Tipo, #Evento { min-height: 48px; font-size: 16px; }
+  #Solicitacao { min-height: 190px; height: 30svh; }
+  .linha_3 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .linha_3 .cartao-anexo .botao-anexo { min-height: 52px; }
+  .linha_3 .cartao-anexo img#imagem1, .linha_3 .cartao-anexo img#imagem2 { height: 180px; }
+  .linha_4 { flex-direction: column-reverse; margin-top: 14px; }
+  .linha_4 .button { width: 100%; min-height: 48px; }
+  .card { width: min(100%, 440px); }
+  #logo { width: clamp(112px, 34vw, 150px); height: auto; aspect-ratio: 1; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .linha_1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #Nchamado { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
