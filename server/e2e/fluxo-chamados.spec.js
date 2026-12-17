@@ -1,5 +1,39 @@
 import { test, expect } from '@playwright/test';
 
+test('login é utilizável em diferentes tamanhos e oferece estado de senha visível', async ({ page }) => {
+  await page.goto('/inicial.html');
+  await page.getByRole('button', { name: 'Mostrar senha' }).click();
+  await expect(page.locator('#senha')).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Ocultar senha' }).click();
+  await expect(page.locator('#senha')).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Ativar tema escuro' }).click();
+
+  for (const viewport of [{ width: 320, height: 640 }, { width: 375, height: 812 }, { width: 640, height: 900 }, { width: 768, height: 1024 }, { width: 1365, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const layout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      login: document.querySelector('#nome').getBoundingClientRect(),
+      panel: document.querySelector('.login-panel').getBoundingClientRect(),
+      theme: document.documentElement.dataset.theme,
+    }));
+    expect(layout.overflow, `overflow horizontal em ${viewport.width}px`).toBe(false);
+    expect(layout.login.width).toBeGreaterThan(0);
+    expect(layout.login.left).toBeGreaterThanOrEqual(layout.panel.left);
+    expect(layout.login.right).toBeLessThanOrEqual(layout.panel.right + 1);
+    expect(layout.theme).toBe('dark');
+  }
+  await page.locator('#nome').fill('e2e_solicitante');
+  await page.locator('#senha').fill('senha12345');
+  await page.locator('#formLogin').evaluate((form) => form.requestSubmit());
+  await expect(page).toHaveURL(/home\.html$/);
+  await page.goto('/conta.html');
+  await expect(page.locator('#listaSessoes')).toContainText('Este dispositivo');
+  for (const viewport of [{ width: 320, height: 640 }, { width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1365, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `área da conta com overflow em ${viewport.width}px`).toBe(true);
+  }
+});
+
 async function entrar(page, login = 'e2e_solicitante') {
   await page.goto('/inicial.html');
   await page.locator('#nome').fill(login);

@@ -20,9 +20,9 @@ export const config = {
     sessaoInatividadeMs: 7 * 24 * 60 * 60 * 1000,
     sessaoMaxMs: 30 * 24 * 60 * 60 * 1000,
     maxSessoesPorUsuario: 10,
-    janelaTentativasMs: 15 * 60 * 1000,
-    maxFalhasPorLogin: 5,
-    maxFalhasPorIp: 20,
+    janelaTentativasMs: (Number(process.env.AUTH_JANELA_TENTATIVAS_MIN) || 15) * 60 * 1000,
+    maxFalhasPorLogin: Number(process.env.AUTH_MAX_FALHAS_LOGIN) || 5,
+    maxFalhasPorIp: Number(process.env.AUTH_MAX_FALHAS_IP) || 20,
     scrypt: { N: Number(process.env.SCRYPT_N) || 2 ** 17, r: 8, p: 1 },
   },
 

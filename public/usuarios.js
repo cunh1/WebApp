@@ -211,7 +211,7 @@ formUsuario.addEventListener('submit', async function(evento) {
         }
 
         overlayForm.classList.remove('ativo');
-        mostrarMensagem(usuarioEmEdicaoId === null ? 'Usuário criado com sucesso.' : 'Usuário atualizado com sucesso.', 'sucesso');
+        mostrarMensagem(usuarioEmEdicaoId === null ? 'Usuário criado. No primeiro acesso, será necessário definir uma nova senha.' : 'Usuário atualizado com sucesso.', 'sucesso');
         carregarUsuarios();
     } catch (erro) {
         erroForm.textContent = erro.message;

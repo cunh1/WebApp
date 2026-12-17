@@ -48,7 +48,10 @@ app.use(express.static(config.pastaFrontend, { index: 'inicial.html' }));
 app.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
 
 app.use((erro, req, res, next) => {
-  if (erro instanceof ErroHttp) return res.status(erro.status).json({ erro: erro.message, ...erro.detalhes });
+  if (erro instanceof ErroHttp) {
+    if (erro.status === 429 && erro.detalhes.retryAfterMs) res.setHeader('Retry-After', String(Math.ceil(erro.detalhes.retryAfterMs / 1000)));
+    return res.status(erro.status).json({ erro: erro.message, ...erro.detalhes });
+  }
   if (typeof erro.code === 'string' && erro.code.startsWith('SQLITE_CONSTRAINT')) {
     return res.status(409).json({ erro: 'Conflito com dados existentes' });
   }

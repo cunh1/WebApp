@@ -40,7 +40,7 @@ router.post('/usuarios', async (req, res) => {
   const senhaHash = await hashSenha(c.senha);
   const cargo = v.cargo || 'usuario';
   const setor = v.setor ?? null;
-  const criado = usuarios.criar({ nome: v.nome, login: v.login, senhaHash, cargo, papel: cargo, setor });
+  const criado = usuarios.criar({ nome: v.nome, login: v.login, senhaHash, cargo, papel: cargo, setor, trocarSenhaProximoLogin: true });
   logger.info({ event: 'admin.user.created', requestId: req.id, actorId: req.usuario.id, targetId: criado.id, role: cargo }, 'Administrador criou uma conta');
   res.status(201).json(usuarios.paraPublico(criado));
 });
@@ -60,6 +60,10 @@ router.put('/usuarios/:id', async (req, res) => {
     senhaHash, cargo: mudouAcesso ? cargoNovo : undefined,
     setor: mudouAcesso ? setor : undefined,
   });
+  if (senhaHash) {
+    usuarios.marcarTrocaDeSenhaNoPrimeiroAcesso(id);
+    db.prepare('DELETE FROM sessoes WHERE usuario_id = ?').run(id);
+  }
   logger.info({ event: 'admin.user.updated', requestId: req.id, actorId: req.usuario.id, targetId: id, accessChanged: mudouAcesso, passwordChanged: c.senha !== undefined }, 'Administrador atualizou uma conta');
   res.json(usuarios.paraPublico(atualizado));
 });

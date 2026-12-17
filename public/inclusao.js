@@ -20,6 +20,10 @@ window.addEventListener('load', async () => {
             return;
         }
         ({ usuario } = await resposta.json());
+        if (usuario.precisaConfigurarSenha) {
+            window.location.replace('conta.html?primeiroAcesso=1');
+            return;
+        }
     } catch {
         window.location.href = 'inicial.html';
         return;

@@ -19,19 +19,27 @@ export function lerCookie(req, nome) {
 export function carregarSessao(req, res, next) {
   req.usuario = null;
   req.tokenSessao = null;
+  req.sessaoId = null;
   const token = lerCookie(req, config.auth.nomeCookie);
   if (token) {
     const sessao = validarSessao(token);
     if (sessao) {
       req.usuario = sessao.usuario;
       req.tokenSessao = token;
+      req.sessaoId = sessao.sessaoId;
     }
   }
   next();
 }
 
+export function exigirAutenticacao(req, res, next) {
+  if (!req.usuario) return res.status(401).json({ erro: 'Autenticação necessária' });
+  next();
+}
+
 export function exigirLogin(req, res, next) {
   if (!req.usuario) return res.status(401).json({ erro: 'Autenticação necessária' });
+  if (req.usuario.precisaConfigurarSenha) return res.status(428).json({ erro: 'Configure sua senha inicial para continuar.', codigo: 'SENHA_INICIAL_PENDENTE' });
   next();
 }
 

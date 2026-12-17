@@ -21,8 +21,8 @@ export async function bootstrapPrimeiroAdmin(db, env = process.env) {
   const inserirSeVazio = db.transaction(() => {
     if (db.prepare('SELECT 1 FROM usuarios LIMIT 1').get()) return false;
     db.prepare(`
-      INSERT INTO usuarios (nome, login, senha_hash, papel, cargo, ativo, setor)
-      VALUES (?, ?, ?, 'admin', 'admin', 1, NULL)
+      INSERT INTO usuarios (nome, login, senha_hash, papel, cargo, ativo, setor, trocar_senha_proximo_login)
+      VALUES (?, ?, ?, 'admin', 'admin', 1, NULL, 1)
     `).run(nome, email, senhaHash);
     return true;
   });

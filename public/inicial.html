@@ -3,30 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebApp_Seiren</title>
+    <title>Entrar · SEIREN</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="frontend-modern.css">
+    <link rel="stylesheet" href="frontend-modern.css?v=auth-redesign-1">
+    <script>try{const t=localStorage.getItem('webapp.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}</script>
     <script src="toast.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="theme.js" defer></script>
+    <script src="script.js?v=auth-redesign-1" defer></script>
 </head>
 <body>
-    <div class="tela_inicial">
-    <div class="card">
-        <img src="res/seiren-logo.png" id="logo" alt="SEIREN">
-        <label for="nome">Login</label>
-        <input type="text" id="nome" aria-label="Login" autocomplete="username">
-        <label for="senha">Senha</label>
-        <input type="password" id="senha" aria-label="Senha" autocomplete="current-password">
-        <label class="manter-conectado" for="manterConectado">
-            <input type="checkbox" id="manterConectado">
-            <span>Manter conectado</span>
-        </label>
-        <button type="button" id="botao">
-            <span>Entrar</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-        </button>
-        <img id="digital" src="res/imagem1.png" alt="" aria-hidden="true">
-    </div>
-    </div>
+    <main class="login-shell">
+      <section class="login-brand" aria-label="Sobre o sistema">
+        <a class="login-brand__mark" href="inicial.html" aria-label="SEIREN, página inicial"><img src="res/seiren-logo.png" alt="SEIREN"></a>
+        <div class="login-brand__copy"><span class="login-eyebrow">GESTÃO DE ATENDIMENTO</span><h1>Seu trabalho,<br>em fluxo.</h1><p>Centralize solicitações, acompanhe cada etapa e mantenha sua equipe alinhada.</p></div>
+        <div class="login-brand__foot"><span class="login-brand__dot"></span> Plataforma interna SEIREN</div>
+      </section>
+      <section class="login-panel" aria-labelledby="tituloLogin">
+        <div class="login-panel__heading"><span class="login-eyebrow">ACESSO SEGURO</span><h2 id="tituloLogin">Bem-vindo de volta</h2><p>Entre com as credenciais da sua conta.</p></div>
+        <form id="formLogin" class="login-form" novalidate>
+          <div class="login-field"><label for="nome">Login</label><input type="text" id="nome" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="erroLogin"></div>
+          <div class="login-field"><label for="senha">Senha</label><div class="login-password"><input type="password" id="senha" name="password" autocomplete="current-password" required aria-describedby="erroLogin"><button type="button" id="alternarSenha" class="login-password__toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div></div>
+          <div class="login-options"><label class="manter-conectado" for="manterConectado"><input type="checkbox" id="manterConectado" name="manterConectado"><span>Manter conectado</span></label><span class="login-options__hint">Neste dispositivo</span></div>
+          <p id="erroLogin" class="login-error" role="alert" aria-live="polite" hidden></p><p id="statusLogin" class="login-status" role="status" aria-live="polite"></p>
+          <button type="submit" id="botao" class="login-submit"><span class="login-submit__spinner" aria-hidden="true"></span><span class="login-submit__label">Entrar</span><svg class="login-submit__arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </form>
+        <p class="login-support">Ainda não tem acesso? <span>Solicite ao administrador do sistema.</span></p>
+        <div class="login-panel__foot"><span>SEIREN</span><span>Autenticação protegida</span></div>
+      </section>
+    </main>
 </body>
 </html>

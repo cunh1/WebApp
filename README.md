@@ -98,6 +98,16 @@ server/src/db/migrations/ Migrations SQL
 server/test/            Testes automatizados
 ```
 
+## Seguranca e acesso da conta
+
+- "Manter conectado" cria cookie persistente `httpOnly` no prazo maximo definido pelo servidor; sem a opcao, o cookie dura ate o navegador fechar e a sessao expira apos 7 dias sem atividade. Nenhum token de autenticacao fica no `localStorage`.
+- A tela "Seguranca da conta" mostra o acesso anterior, dispositivos/sessoes ativas, permite encerrar outras sessoes ou todas, e altera a senha mediante a senha atual.
+- Contas novas provisionadas pelo administrador, redefinidas pelo administrador ou criadas pelo bootstrap inicial devem escolher uma senha propria antes de usar os chamados. Contas existentes mantem o acesso atual.
+- `AUTH_JANELA_TENTATIVAS_MIN`, `AUTH_MAX_FALHAS_LOGIN` e `AUTH_MAX_FALHAS_IP` configuram a janela e limites de tentativas; os padroes sao 15 minutos, 5 por login e 20 por IP.
+- A migracao `008_auth_experience.sql` adiciona o ultimo login, o sinalizador de senha inicial pendente e o acesso anterior associado a cada sessao. Ela e aplicada automaticamente na inicializacao.
+
+Rotas: `POST /auth/senha`, `GET /auth/sessoes`, `DELETE /auth/sessoes/outras`, `DELETE /auth/sessoes/:id` e `DELETE /auth/sessoes` (com `incluirAtual: true` para encerrar tambem a sessao atual).
+
 ## Hospedagem
 
 A configuração atual do Vercel serve a aplicação, mas o armazenamento local do SQLite e dos anexos não é persistente nem compartilhado entre funções. Não use essa configuração como produção com dados reais. Um deploy persistente exige migrar o banco e os anexos para serviços de armazenamento adequados e validar a aplicação com esses serviços.

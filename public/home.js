@@ -40,6 +40,10 @@ async function verificarSessao() {
         if (!resposta.ok) throw new Error('sem sessão');
         const dados = await resposta.json();
         usuarioAtual = dados.usuario;
+        if (usuarioAtual.precisaConfigurarSenha) {
+            window.location.replace('conta.html?primeiroAcesso=1');
+            return;
+        }
         window.configurarMenuPerfil(usuarioAtual);
         if (usuarioAtual.papel === 'admin') document.getElementById('linkUsuarios').style.display = 'inline';
         // Todos os cargos podem consultar chamados de todos os setores; a API aplica

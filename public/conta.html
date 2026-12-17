@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{const t=localStorage.getItem('webapp.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}</script>
+  <title>Segurança da conta | SEIREN</title>
+  <link rel="stylesheet" href="frontend-modern.css?v=auth-logo-contrast-2">
+  <script src="theme.js" defer></script>
+  <script src="conta.js?v=auth-redesign-1" defer></script>
+</head>
+<body class="account-page">
+  <main class="account-shell">
+    <header class="account-header">
+      <a class="account-brand" href="home.html"><img src="res/seiren-logo.png" alt="SEIREN"><span>Segurança da conta</span></a>
+      <a class="account-back" href="home.html">Voltar ao sistema</a>
+    </header>
+    <section class="account-welcome">
+      <span class="login-eyebrow">CONTA E ACESSO</span>
+      <h1 id="accountName">Sua segurança, em um só lugar</h1>
+      <p>Gerencie sua senha e acompanhe onde sua conta está conectada.</p>
+      <p id="ultimoAcesso" class="account-last-access"></p>
+    </section>
+    <div id="avisoPrimeiroAcesso" class="account-first-access" role="status" hidden>
+      <strong>Conclua a configuração da sua conta</strong>
+      <span>Defina uma nova senha para liberar o acesso aos chamados.</span>
+    </div>
+    <p id="accountFeedback" class="account-feedback" role="status" aria-live="polite"></p>
+    <section class="account-card" aria-labelledby="tituloSenha">
+      <div class="account-card__heading"><div><span class="account-step">01</span><h2 id="tituloSenha">Alterar senha</h2></div><p>Use uma senha com pelo menos 8 caracteres.</p></div>
+      <form id="formSenha" class="account-password-form">
+        <label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password" required maxlength="128">
+        <label for="novaSenha">Nova senha</label><input id="novaSenha" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+        <label for="confirmarSenha">Confirme a nova senha</label><input id="confirmarSenha" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+        <button id="salvarSenha" class="button" type="submit">Salvar nova senha</button>
+      </form>
+    </section>
+    <section id="painelSessoes" class="account-card" aria-labelledby="tituloSessoes">
+      <div class="account-card__heading"><div><span class="account-step">02</span><h2 id="tituloSessoes">Sessões ativas</h2></div><p>Encerre acessos que você não reconhece.</p></div>
+      <div id="listaSessoes" class="account-sessions" aria-live="polite"></div>
+      <div class="account-session-actions">
+        <button id="encerrarOutras" class="button account-secondary" type="button">Encerrar outras sessões</button>
+        <button id="encerrarTodas" class="button account-danger" type="button">Encerrar todas e sair</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

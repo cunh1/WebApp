@@ -19,11 +19,19 @@ export function listar({ busca } = {}) {
   return db.prepare(`${sql} ORDER BY nome`).all().map(paraPublico);
 }
 export const contarAdmins = () => db.prepare("SELECT COUNT(*) AS n FROM usuarios WHERE cargo = 'admin'").get().n;
-export function criar({ nome, login, senhaHash, papel = 'usuario', cargo = papel, setor = null }) {
+export function criar({ nome, login, senhaHash, papel = 'usuario', cargo = papel, setor = null, trocarSenhaProximoLogin = false }) {
   const legado = cargo === 'admin' ? 'admin' : 'usuario';
-  const info = db.prepare('INSERT INTO usuarios (nome, login, senha_hash, papel, cargo, setor) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(nome, login, senhaHash, legado, cargo, setor);
+  const info = db.prepare('INSERT INTO usuarios (nome, login, senha_hash, papel, cargo, setor, trocar_senha_proximo_login) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(nome, login, senhaHash, legado, cargo, setor, trocarSenhaProximoLogin ? 1 : 0);
   return buscarPorId(info.lastInsertRowid);
+}
+export function marcarTrocaDeSenhaNoPrimeiroAcesso(id, obrigatoria = true) {
+  db.prepare("UPDATE usuarios SET trocar_senha_proximo_login = ?, atualizado_em = datetime('now') WHERE id = ?")
+    .run(obrigatoria ? 1 : 0, id);
+}
+export function atualizarSenha(id, senhaHash) {
+  db.prepare("UPDATE usuarios SET senha_hash = ?, trocar_senha_proximo_login = 0, atualizado_em = datetime('now') WHERE id = ?")
+    .run(senhaHash, id);
 }
 export function atualizar(id, { nome, login, senhaHash, papel, cargo, setor }) {
   const atual = buscarPorId(id);
