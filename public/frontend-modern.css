@@ -1378,3 +1378,60 @@ body:has(.tela_inicial) {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Corrige o formulário de inclusão no tema escuro e evita títulos cortados. */
+.Titulo,
+#labelTitulo {
+  max-width: 100%;
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tela > label,
+.card > label { color: var(--ink); }
+#Nchamado, #Tipo, #Evento, #Solicitacao { max-width: 100%; }
+
+:root[data-theme="dark"] body:has(.tela) {
+  background: radial-gradient(ellipse at 20% 0%, #263657 0, transparent 48%), var(--canvas);
+}
+:root[data-theme="dark"] .tela {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--paper);
+}
+:root[data-theme="dark"] .Titulo,
+:root[data-theme="dark"] #labelTitulo,
+:root[data-theme="dark"] .tela > label,
+:root[data-theme="dark"] .card > label {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .linha_3 .cartao-anexo {
+  border-color: var(--line);
+  background: #182336;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .24);
+}
+:root[data-theme="dark"] .linha_3 .cartao-anexo .botao-anexo {
+  border-color: #6078bb;
+  background: #263550;
+  color: #e0e7ff;
+}
+:root[data-theme="dark"] .linha_3 .cartao-anexo .botao-anexo:hover { background: #334665; }
+:root[data-theme="dark"] .linha_4 #cancelar {
+  color: #dbe3f4;
+  background: #2b3850;
+  border-color: #46556d;
+}
+:root[data-theme="dark"] .linha_4 #cancelar:hover { background: #35435d; }
+:root[data-theme="dark"] .card {
+  color: var(--ink);
+  border-color: #485875;
+  background: var(--paper);
+}
+:root[data-theme="dark"] .card input[type="checkbox"] {
+  accent-color: #91a8f4;
+}
+@media (max-width: 640px) {
+  .Titulo, #labelTitulo { font-size: clamp(19px, 5.4vw, 23px); }
+  .tela { overflow-wrap: anywhere; }
+}
