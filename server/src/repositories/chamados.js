@@ -89,15 +89,15 @@ export function marcarEmAtendimento(id, { usuarioId }) {
 
 export function fechar(id, { solucao, usuarioId }) {
   const agora = new Date().toISOString().slice(0, 19).replace('T', ' ');
-  const resultado = db.prepare(`UPDATE chamados SET status='fechado', solucao_fechamento=?, fechado_por_id=?, fechado_em=?, atualizado_em=?
-    WHERE id=? AND status!='fechado' AND cancelado_em IS NULL`).run(solucao, usuarioId, agora, agora, id);
+  const resultado = db.prepare(`UPDATE chamados SET status='fechado', atendente_id=?, solucao_fechamento=?, fechado_por_id=?, fechado_em=?, atualizado_em=?
+    WHERE id=? AND status!='fechado' AND cancelado_em IS NULL`).run(usuarioId, solucao, usuarioId, agora, agora, id);
   return resultado.changes ? buscar(id) : undefined;
 }
 
 export function cancelar(id, { motivo, usuarioId }) {
   const agora = new Date().toISOString().slice(0, 19).replace('T', ' ');
-  const resultado = db.prepare(`UPDATE chamados SET motivo_cancelamento=?, cancelado_por_id=?, cancelado_em=?, atualizado_em=?
-    WHERE id=? AND cancelado_em IS NULL`).run(motivo, usuarioId, agora, agora, id);
+  const resultado = db.prepare(`UPDATE chamados SET atendente_id=?, motivo_cancelamento=?, cancelado_por_id=?, cancelado_em=?, atualizado_em=?
+    WHERE id=? AND cancelado_em IS NULL`).run(usuarioId, motivo, usuarioId, agora, agora, id);
   return resultado.changes ? buscar(id) : undefined;
 }
 
