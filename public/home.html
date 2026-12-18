@@ -6,11 +6,12 @@
     <script>try{const t=localStorage.getItem('webapp.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}</script>
     <title>WebApp_Seiren</title>
     <link rel="stylesheet" href="home_style.css?v=20261119-atendimento1">
-    <link rel="stylesheet" href="frontend-modern.css?v=brand-unification-3">
+    <link rel="stylesheet" href="frontend-modern.css?v=notifications-1">
     <link rel="stylesheet" href="desktop-refinement.css">
     <script src="toast.js" defer></script>
     <script src="theme.js" defer></script>
     <script src="profile-menu.js" defer></script>
+    <script src="notificacoes.js" defer></script>
     <script src="home.js?v=auth-redesign-1" defer></script>
 </head>
 <body>
@@ -23,6 +24,16 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 17v-1.5a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3V17m12-8.5a3 3 0 0 1 0 5.8M7.5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-6a3 3 0 0 1 0 5.8" /></svg>
               <span>Usuários</span>
             </a>
+            <div class="notifications" id="notificacoes">
+              <button type="button" class="notifications__trigger" id="alternarNotificacoes" aria-expanded="false" aria-controls="painelNotificacoes" aria-label="Notificações não lidas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                <span>Notificações</span><span class="notifications__count" id="contadorNotificacoes" hidden>0</span>
+              </button>
+              <section class="notifications__panel" id="painelNotificacoes" aria-label="Notificações recentes" hidden>
+                <header class="notifications__heading"><div><h2>Notificações</h2><p id="resumoNotificacoes">Atualizações dos seus chamados</p></div><button type="button" id="marcarTodasNotificacoes" class="notifications__read-all">Marcar todas como lidas</button></header>
+                <div class="notifications__list" id="listaNotificacoes" aria-live="polite"><p class="notifications__empty">Carregando notificações…</p></div>
+              </section>
+            </div>
             <div class="profile-menu" id="menuPerfil">
               <button class="profile-trigger" id="alternarMenuPerfil" type="button" aria-expanded="false" aria-controls="menuPerfilDropdown">
                 <span class="profile-avatar" id="avatarPerfil" aria-hidden="true"></span>

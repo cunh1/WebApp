@@ -43,3 +43,38 @@
   #overlay, #overlayForm { align-items: center; justify-content: center; }
   #modal-confirma, #modalForm { max-width: min(560px, calc(100vw - 48px)); max-height: min(88vh, 820px); overflow-y: auto; }
 }
+
+/* Mantém a rolagem da listagem dentro da home em telas grandes; o documento não ganha um segundo scroll. */
+@media (min-width: 1024px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    height: calc(100dvh - 20px); /* desconta as margens da home */
+    min-height: 0;
+  }
+
+  #container {
+    height: calc(100dvh - 36px);
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  #container > #areaLista,
+  #container > #areaDetalhes {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Em celular e tablet, a home continua rolando como documento e a tabela rola por dentro. */
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}

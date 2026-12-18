@@ -1,8 +1,8 @@
 import { config } from './config.js';
 import { db } from './db/connection.js';
-import { migrar } from './db/migrate.js';
+
 import { bootstrapPrimeiroAdmin } from './db/bootstrap-admin.js';
-import { app } from './app.js';
+import { app, migracoesAplicadas } from './app.js';
 import { logger, serializarErro } from './logger.js';
 
 function registrarFalhaFatal(evento, erro) {
@@ -16,7 +16,7 @@ function registrarFalhaFatal(evento, erro) {
 process.on('uncaughtException', (erro) => registrarFalhaFatal('process.uncaught_exception', erro));
 process.on('unhandledRejection', (erro) => registrarFalhaFatal('process.unhandled_rejection', erro));
 
-const novas = migrar(db, config.pastaMigracoes);
+const novas = migracoesAplicadas;
 
 const adminInicialCriado = await bootstrapPrimeiroAdmin(db);
 if (adminInicialCriado) logger.info({ event: 'admin.bootstrap.created' }, 'Administrador inicial criado');

@@ -4,6 +4,7 @@ import { ErroHttp } from '../erros.js';
 import { exigirLogin } from '../middlewares/autenticacao.js';
 import { salvarImagemBase64 } from '../servicos/uploads.js';
 import * as chamados from '../repositories/chamados.js';
+import * as notificacoes from '../repositories/notificacoes.js';
 
 const router = Router();
 router.use(exigirLogin);
@@ -49,6 +50,7 @@ router.post('/', (req, res) => {
   const imagem1Path = salvarImagemBase64(c.imagem1), imagem2Path = salvarImagemBase64(c.imagem2);
   const chamado = chamados.criar({ usuarioId: req.usuario.id, descricao: texto(c.descricao), tipo, setorResponsavel,
     evento: texto(c.evento) || null, solicitacao: texto(c.solicitacao) || null, imagem1Path, imagem2Path });
+  notificacoes.avisarSetor({ setor: chamado.setorResponsavel, autorId: req.usuario.id, chamadoId: chamado.id, numero: chamado.id });
   res.status(201).json(chamado);
 });
 
@@ -62,7 +64,10 @@ router.put('/:id', carregarChamado, (req, res) => {
     const solucao = texto(c.solucao ?? c.solucaoFechamento);
     if (!solucao) return res.status(400).json({ erro: 'Informe a solução aplicada antes de fechar o chamado.' });
     if (solucao.length > 4000) return res.status(400).json({ erro: 'A solução deve ter no máximo 4000 caracteres.' });
-    return res.json(chamados.fechar(atual.id, { solucao, usuarioId: req.usuario.id }));
+    const fechado = chamados.fechar(atual.id, { solucao, usuarioId: req.usuario.id });
+    if (!fechado) return res.status(409).json({ erro: 'O chamado já foi alterado. Atualize a página e tente novamente.' });
+    notificacoes.avisarAutor({ autorId: atual.usuario.id, atorId: req.usuario.id, chamadoId: atual.id, numero: atual.id, evento: 'fechado', chaveEvento: 'fechado:' + atual.id, titulo: 'Chamado concluído', mensagem: 'O chamado foi fechado.' });
+    return res.json(fechado);
   }
   if (cargo !== 'admin' && atual.usuario.id !== req.usuario.id) return res.status(403).json({ erro: 'Somente quem abriu o chamado ou um administrador pode editá-lo.' });
   if (atual.status !== 'aberto') return res.status(409).json({ erro: 'Somente chamados abertos podem ser editados.' });
@@ -113,6 +118,7 @@ router.put('/:id', carregarChamado, (req, res) => {
   // Remove anexos antigos somente depois de confirmar a persistência da atualização.
   if (c.imagem1 !== undefined && atual.imagem1 !== atualizado.imagem1) removerImagem(atual.imagem1?.split('/').pop());
   if (c.imagem2 !== undefined && atual.imagem2 !== atualizado.imagem2) removerImagem(atual.imagem2?.split('/').pop());
+  notificacoes.avisarAutor({ autorId: atual.usuario.id, atorId: req.usuario.id, chamadoId: atual.id, numero: atual.id, evento: 'atualizado', chaveEvento: 'atualizacao:' + atual.id + ':' + atualizado.atualizadoEm, titulo: 'Chamado atualizado', mensagem: 'As informações do chamado foram atualizadas.' });
   res.json(atualizado);
 });
 
@@ -124,6 +130,7 @@ router.post('/:id/atendimento', carregarChamado, (req, res) => {
   if (!podeOperarSetor(req, atual)) return res.status(403).json({ erro: 'Você não tem permissão para iniciar o atendimento deste setor.' });
   const atualizado = chamados.marcarEmAtendimento(atual.id, { usuarioId: req.usuario.id });
   if (!atualizado) return res.status(409).json({ erro: 'O chamado já foi alterado. Atualize a página e tente novamente.' });
+  notificacoes.avisarAutor({ autorId: atual.usuario.id, atorId: req.usuario.id, chamadoId: atual.id, numero: atual.id, evento: 'em_atendimento', chaveEvento: 'atendimento:' + atual.id, titulo: 'Chamado em atendimento', mensagem: 'O atendimento do chamado foi iniciado.' });
   return res.json(atualizado);
 });
 
@@ -155,6 +162,7 @@ router.delete('/:id', carregarChamado, (req, res) => {
   if (!motivo) return res.status(400).json({ erro: 'Informe o motivo do cancelamento.' });
   if (motivo.length > 4000) return res.status(400).json({ erro: 'O motivo deve ter no máximo 4000 caracteres.' });
   const cancelado = chamados.cancelar(atual.id, { motivo, usuarioId: req.usuario.id });
+  notificacoes.avisarAutor({ autorId: atual.usuario.id, atorId: req.usuario.id, chamadoId: atual.id, numero: atual.id, evento: 'cancelado', chaveEvento: 'cancelado:' + atual.id, titulo: 'Chamado cancelado', mensagem: 'O chamado foi cancelado.' });
   res.json(cancelado);
 });
 export default router;

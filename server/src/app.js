@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { ErroHttp } from './erros.js';
 import { logger, serializarErro } from './logger.js';
 import { db } from './db/connection.js';
+import { migrar } from './db/migrate.js';
 import { cabecalhosSeguros, semCache } from './middlewares/seguranca.js';
 import { carregarSessao } from './middlewares/autenticacao.js';
 import { logarRequisicoes } from './middlewares/log.js';
@@ -11,6 +12,9 @@ import authRouter from './routes/auth.js';
 import chamadosRouter from './routes/chamados.js';
 import adminRouter from './routes/admin.js';
 import uploadsRouter from './routes/uploads.js';
+import notificacoesRouter from './routes/notificacoes.js';
+
+export const migracoesAplicadas = migrar(db, config.pastaMigracoes);
 
 export const app = express();
 app.disable('x-powered-by');
@@ -37,6 +41,7 @@ app.get('/saude', (req, res) => {
 
 app.use('/auth', semCache, authRouter);
 app.use('/chamados', chamadosRouter);
+app.use('/notificacoes', semCache, notificacoesRouter);
 app.use('/admin', semCache, adminRouter);
 
 // Anexos são servidos por uma rota autenticada, não por static público.
